@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: repository-engineering-metrics
@@ -14,12 +14,13 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: false
       - name: Generate GitHub Linguist language statistics
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -62,11 +63,25 @@ jobs:
               _,after=remainder.split(end,1)
               path.write_text(before+start+"\n"+generated+"\n"+end+after,encoding="utf-8")
           PY
-      - name: Commit updated metrics
+      - name: Propose metrics update via pull request
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_PR_TOKEN }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if git diff --quiet; then echo "Metrics are already current."; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md README.pt-BR.md assets/metrics/repository-languages.svg
+          set -eu
+          git add -- README.md assets/metrics/repository-languages.svg
+          if test -f README.pt-BR.md; then git add -- README.pt-BR.md; fi
+          if git diff --cached --quiet; then echo "Metrics already current."; exit 0; fi
+          test -n "$GH_TOKEN" || { echo "Configure METRICS_PR_TOKEN before publishing metrics PRs."; exit 1; }
+          open_heads=$(gh pr list --base "$BASE_BRANCH" --state open --json headRefName --jq '.[].headRefName')
+          if printf '%s\n' "$open_heads" | grep -q '^chore/metrics-refresh-'; then
+            echo "Existing metrics PR awaiting review."; exit 0
+          fi
+          branch="chore/metrics-refresh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git switch -c "$branch"
+          git config user.name "metrics-bot"
+          git config user.email "metrics-bot@users.noreply.github.com"
           git commit -m "chore: refresh repository engineering metrics"
-          git push
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base "$BASE_BRANCH" --head "$branch" --title "chore: refresh repository engineering metrics" --body "Generated metrics only. Review and merge manually after checks pass."
