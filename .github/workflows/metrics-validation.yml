@@ -58,3 +58,58 @@ jobs:
               ET.fromstring(first["assets/metrics/repository-languages.svg"])
               print("Metrics runtime and idempotence passed (mocked API; two identical runs).")
           PY
+      - name: Validate metrics PR publishing in isolated Git fixture
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess, tempfile, textwrap
+          source = pathlib.Path('.github/workflows/repository-metrics.yml').read_text()
+          step = source.split('      - name: Propose metrics update via pull request\n', 1)[1]
+          script = textwrap.dedent(step.split('        run: |\n', 1)[1])
+          subprocess.run(['bash', '-n'], input=script, text=True, check=True)
+          for scenario in ('unchanged', 'missing-token', 'existing-pr', 'lookup-error', 'publish'):
+              with tempfile.TemporaryDirectory() as tmp:
+                  root = pathlib.Path(tmp)
+                  work = root / 'work'
+                  remote = root / 'remote.git'
+                  bin_dir = root / 'bin'
+                  bin_dir.mkdir()
+                  subprocess.run(['git', 'init', '--bare', str(remote)], check=True, stdout=subprocess.DEVNULL)
+                  subprocess.run(['git', 'init', '-b', 'main', str(work)], check=True, stdout=subprocess.DEVNULL)
+                  def git(*args):
+                      return subprocess.check_output(['git', *args], cwd=work, text=True).strip()
+                  git('config', 'user.name', 'Fixture')
+                  git('config', 'user.email', 'fixture@example.invalid')
+                  (work / 'README.md').write_text('original\n')
+                  assets = work / 'assets/metrics'
+                  assets.mkdir(parents=True)
+                  (assets / 'repository-languages.svg').write_text('<svg/>')
+                  git('add', '.')
+                  git('commit', '-m', 'fixture')
+                  git('remote', 'add', 'origin', str(remote))
+                  git('push', 'origin', 'main')
+                  original = git('rev-parse', 'HEAD')
+                  if scenario != 'unchanged':
+                      (work / 'README.md').write_text('updated\n')
+                  gh = bin_dir / 'gh'
+                  gh.write_text("""#!/bin/sh
+          printf '%s\\n' "$*" >> "$GH_LOG"
+          if [ "$1 $2" = "pr list" ]; then
+            case "$SCENARIO" in
+              existing-pr) echo chore/metrics-refresh-existing ;;
+              lookup-error) exit 2 ;;
+            esac
+          fi
+          exit 0
+          """)
+                  gh.chmod(0o755)
+                  log = root / 'gh.log'
+                  env = dict(os.environ, PATH=str(bin_dir)+os.pathsep+os.environ['PATH'], GH_TOKEN='' if scenario == 'missing-token' else 'fixture', BASE_BRANCH='main', GITHUB_RUN_ID='123', GITHUB_RUN_ATTEMPT='1', GH_LOG=str(log), SCENARIO=scenario)
+                  result = subprocess.run(['bash', '-c', script], cwd=work, env=env)
+                  assert (result.returncode == 0) == (scenario not in ('missing-token', 'lookup-error')), scenario
+                  assert git('ls-remote', 'origin', 'refs/heads/main').split()[0] == original
+                  refs = git('ls-remote', 'origin', 'refs/heads/chore/metrics-refresh-*')
+                  calls = log.read_text() if log.exists() else ''
+                  assert bool(refs) == (scenario == 'publish'), scenario
+                  assert ('pr create --base main --head chore/metrics-refresh-123-1' in calls) == (scenario == 'publish'), scenario
+                  print(f'Metrics PR fixture passed: {scenario}')
+          PY
