@@ -9,6 +9,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate generator against live GitHub API
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess, tempfile, textwrap, shutil, xml.etree.ElementTree as ET
+          source = pathlib.Path(".github/workflows/repository-metrics.yml").read_text()
+          start = source.index("          python - <<'PY'\n") + len("          python - <<'PY'\n")
+          end = source.index("\n          PY", start)
+          script = textwrap.dedent(source[start:end])
+          with tempfile.TemporaryDirectory() as tmp:
+              root = pathlib.Path(tmp)
+              for name in ("README.md", "README.pt-BR.md"):
+                  if pathlib.Path(name).exists():
+                      shutil.copyfile(name, root / name)
+              subprocess.run(["python", "-c", script], cwd=tmp, env=dict(os.environ, REPOSITORY=os.environ["GITHUB_REPOSITORY"]), check=True)
+              ET.parse(root / "assets/metrics/repository-languages.svg")
+              print("Live API metrics generation passed; no repository writes.")
+          PY
       - name: Execute metrics generator twice in isolated fixture
         run: |
           python - <<'PY'
