@@ -28,7 +28,10 @@
         "dismiss_stale_reviews_on_push": false,
         "require_code_owner_review": false,
         "require_last_push_approval": false,
-        "required_review_thread_resolution": true
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": [
+          "squash"
+        ]
       }
     },
     {
@@ -37,16 +40,20 @@
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           {
-            "context": "Lint, Django checks and tests"
+            "context": "Lint, Django checks and tests",
+            "integration_id": 15368
           },
           {
-            "context": "Analyze python"
+            "context": "Analyze python",
+            "integration_id": 15368
           },
           {
-            "context": "audit"
+            "context": "audit",
+            "integration_id": 15368
           },
           {
-            "context": "validate"
+            "context": "validate",
+            "integration_id": 15368
           }
         ]
       }
