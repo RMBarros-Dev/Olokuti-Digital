@@ -4,6 +4,11 @@ Registro aqui alterações relevantes do MVP, separando manutenção técnica de
 
 ## [Unreleased]
 
+### Engineering governance
+- Documented proposed branch rules and release policy; expanded dependency audit to production and development requirements.
+- Changed weekly metrics automation to propose a manual-review PR instead of pushing to the default branch.
+- Added isolated live API and idempotence validation for metrics.
+
 ### Added
 - Política de segurança, código de conduta, modelos de Issues e Pull Requests.
 - Dependabot e CodeQL para dependências e análise estática.
