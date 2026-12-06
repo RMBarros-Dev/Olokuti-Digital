@@ -357,6 +357,8 @@ Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para as regras de contribuição e
 
 ## 18 · Contribuição e licença
 
+- [Guia de contribuição](CONTRIBUTING.md) · [Código de conduta](CODE_OF_CONDUCT.md) · [Relato privado de segurança](SECURITY.md) · [Licença MIT](LICENSE).
+
 Leia [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de enviar alterações. Toda contribuição deve manter explícita a natureza experimental do MVP e evitar dados ou afirmações não verificadas.
 
 No pull request, informe o objetivo, os arquivos afetados e as verificações executadas. Prefira mudanças pequenas e inclua testes quando houver mudança de comportamento.
