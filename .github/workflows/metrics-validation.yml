@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   validate:
+    name: Metrics runtime and publishing validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
