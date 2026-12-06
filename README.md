@@ -217,6 +217,8 @@ Product translations are stored separately from original product data. Regional 
 
 ## 14 · Deployment and Operations
 
+Before a presentation, open the [Railway demo](https://olokuti-web-production.up.railway.app/) and the [database-aware health endpoint](https://olokuti-web-production.up.railway.app/health?db=1) from the environment you plan to use.
+
 The repository contains deployment descriptors for Railway, Render and Vercel. Their presence does not prove that all three providers are active or configured.
 
 - `railway.json` defines Railpack, static collection, a pre-deploy migration command, Gunicorn, `/health` and restart behavior.
@@ -279,6 +281,8 @@ pyproject.toml
 - [CI workflow](.github/workflows/ci.yml).
 
 Contributions must preserve the experimental nature of the MVP and avoid unverified data or claims. Do not publish exploitable details or credentials in public issues.
+
+In a pull request, describe the goal, affected files and checks you ran. Keep changes small and add tests when behavior changes.
 
 ## 18 · License and Attribution
 

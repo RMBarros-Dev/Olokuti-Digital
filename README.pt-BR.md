@@ -249,6 +249,8 @@ python manage.py compile_locales
 - **URL publicada do ambiente de demonstração:** [https://olokuti-web-production.up.railway.app/](https://olokuti-web-production.up.railway.app/). A disponibilidade atual deve ser confirmada no provedor.
 - **Verificação de saúde e banco (Supabase PostgreSQL):** [https://olokuti-web-production.up.railway.app/health?db=1](https://olokuti-web-production.up.railway.app/health?db=1)
 
+Antes de uma apresentação, abra os dois links a partir do ambiente que será usado na demonstração.
+
 ### Railway
 
 O repositório contém `railway.json` com comandos para coleta de arquivos estáticos, migrações pré-deploy, Gunicorn, healthcheck `/health` e política de reinício. O arquivo não cria um projeto Railway, banco de dados, domínio ou variáveis e não comprova que exista um deployment ativo.
@@ -356,6 +358,8 @@ Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para as regras de contribuição e
 ## 18 · Contribuição e licença
 
 Leia [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de enviar alterações. Toda contribuição deve manter explícita a natureza experimental do MVP e evitar dados ou afirmações não verificadas.
+
+No pull request, informe o objetivo, os arquivos afetados e as verificações executadas. Prefira mudanças pequenas e inclua testes quando houver mudança de comportamento.
 
 O código original e a documentação deste repositório estão sob a [licença MIT](LICENSE). Ela não concede direitos sobre marcas, nomes, logotipos, dados ou materiais de terceiros. O nome “Olokuti” identifica o contexto acadêmico e não implica afiliação ou aprovação institucional.
 
