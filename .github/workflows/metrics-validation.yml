@@ -1,0 +1,63 @@
+name: Metrics runtime validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: Metrics runtime and publishing validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate generator against live GitHub API
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess, tempfile, textwrap, shutil, xml.etree.ElementTree as ET
+          source = pathlib.Path(".github/workflows/repository-metrics.yml").read_text()
+          start = source.index("          python - <<'PY'\n") + len("          python - <<'PY'\n")
+          end = source.index("\n          PY", start)
+          script = textwrap.dedent(source[start:end])
+          with tempfile.TemporaryDirectory() as tmp:
+              root = pathlib.Path(tmp)
+              for name in ("README.md", "README.pt-BR.md"):
+                  if pathlib.Path(name).exists():
+                      shutil.copyfile(name, root / name)
+              subprocess.run(["python", "-c", script], cwd=tmp, env=dict(os.environ, REPOSITORY=os.environ["GITHUB_REPOSITORY"]), check=True)
+              ET.parse(root / "assets/metrics/repository-languages.svg")
+              print("Live API metrics generation passed; no repository writes.")
+          PY
+      - name: Execute metrics generator twice in isolated fixture
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess, tempfile, textwrap
+          source = pathlib.Path(".github/workflows/repository-metrics.yml").read_text()
+          start = source.index("          python - <<'PY'\n") + len("          python - <<'PY'\n")
+          end = source.index("\n          PY", start)
+          script = textwrap.dedent(source[start:end])
+          fixture = '''
+          import urllib.request, io
+          urllib.request.urlopen = lambda *args, **kwargs: io.BytesIO(b'{"Python": 1200, "JavaScript": 800}')
+          '''
+          with tempfile.TemporaryDirectory() as tmp:
+              root = pathlib.Path(tmp)
+              for name in ("README.md", "README.pt-BR.md"):
+                  original = pathlib.Path(name)
+                  if original.exists():
+                      (root / name).write_bytes(original.read_bytes())
+              env = dict(os.environ, GITHUB_TOKEN="fixture", REPOSITORY=os.environ["GITHUB_REPOSITORY"])
+              def run():
+                  subprocess.run(["python", "-c", textwrap.dedent(fixture) + script], cwd=tmp, env=env, check=True)
+                  return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+              first = run()
+              second = run()
+              assert first == second, "Metrics generator is not idempotent"
+              assert "assets/metrics/repository-languages.svg" in first
+              import xml.etree.ElementTree as ET
+              ET.fromstring(first["assets/metrics/repository-languages.svg"])
+              print("Metrics runtime and idempotence passed (mocked API; two identical runs).")
+          PY
+      - name: Validate metrics PR publishing in isolated Git fixture
+        run: python -m unittest discover -s tests -p 'test_metrics_publish.py' -v
