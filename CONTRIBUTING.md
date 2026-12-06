@@ -1,41 +1,43 @@
-# Contributing
+# Contribuição | Contributing
 
-Thank you for helping improve this academic and experimental MVP. Its scope and
-operational value remain subject to field research; do not present assumptions as
-facts about Olokuti or its internal systems.
+## Português
 
-## Development setup
+MVP acadêmico e experimental em Django. Não representa oficialmente a organização estudada nem se conecta aos seus sistemas.
 
-Follow the local setup in [README.md](README.md). Use Python 3.12 and install
-`requirements/development.txt` in a virtual environment. Copy `.env.example` to
-`.env` and use only local credentials and synthetic records.
+Use [Issues](https://github.com/RMBarros-Dev/Olokuti-Digital/issues) para dúvidas técnicas, problemas comuns e sugestões. Para propor uma solução, abra um pull request pequeno e informe o objetivo, arquivos afetados, verificações e limitações conhecidas. Para segurança ou conduta, use os canais privados da [política de segurança](SECURITY.md) ou do [código de conduta](CODE_OF_CONDUCT.md).
 
-## Before opening a pull request
+Use Python 3.12 em um ambiente virtual e siga o [guia local](README.pt-BR.md#07--começar-localmente). Para rodar a aplicação, configure uma base PostgreSQL local, copie `.env.example` para `.env` e substitua os valores de exemplo. Instale `requirements/development.txt`; os testes usam a configuração isolada `config.settings.test`.
 
-Run the checks from the project root:
+Da raiz do repositório, execute:
 
-```powershell
+```sh
 python -m ruff check .
 python manage.py check --settings=config.settings.test
 python manage.py makemigrations --check --dry-run --settings=config.settings.test
 python -m pytest -q
 ```
 
-Include focused tests for behavior changes, permissions, and security-sensitive
-paths. Keep migrations, gettext source catalogs, and their compiled catalogs in
-sync when applicable. Never commit secrets, local databases, or real personal or
-operational data.
+Cubra mudanças de comportamento, permissões e autenticação com testes focados. Quando aplicável, confira migrações, catálogos gettext `.po` e arquivos compilados `.mo`. Use dados sintéticos; `seed_demo` é exclusivo de ambiente de desenvolvimento com `DEBUG=True`. Não inclua credenciais, bases locais ou dados reais.
 
-## Content and demo data
+O código e a documentação originais seguem a [licença MIT](LICENSE); contribuições seguem os termos do repositório, sem licenciar marcas, dados ou materiais de terceiros.
 
-Product origins, certifications, suppliers, sustainability claims, and internal
-workflows must not be attributed to Olokuti without evidence and authorization.
-The `seed_demo` command is restricted to `DEBUG=True` and uses synthetic
-placeholders. Do not use it with production data.
+## English
 
-## Scope and license
+An academic, experimental Django MVP, not an official system or integration with the organization it studies.
 
-By submitting a contribution, you agree that your contribution is distributed
-under the repository's MIT License. The license covers project code and
-documentation created for this repository; third-party marks, names, assets, and
-data remain subject to their respective rights.
+Use [Issues](https://github.com/RMBarros-Dev/Olokuti-Digital/issues) for technical questions, ordinary bugs and suggestions. Use a focused pull request to describe intent, affected files, checks and known limitations. Report security or conduct concerns privately through the [security policy](SECURITY.md) or [code of conduct](CODE_OF_CONDUCT.md).
+
+Use Python 3.12 in a virtual environment and follow the [local setup guide](README.md#08--local-installation). To run the application, configure a local PostgreSQL database, copy `.env.example` to `.env`, and replace the sample values. Install `requirements/development.txt`; tests use the isolated `config.settings.test` settings.
+
+From the repository root:
+
+```sh
+python -m ruff check .
+python manage.py check --settings=config.settings.test
+python manage.py makemigrations --check --dry-run --settings=config.settings.test
+python -m pytest -q
+```
+
+Add focused tests for behavior, permission and authentication changes. Check migrations and gettext `.po` source and `.mo` compiled catalogs when relevant. Use synthetic data only; `seed_demo` is development-only and requires `DEBUG=True`. Do not include credentials, local databases or real records.
+
+Original code and documentation follow the [MIT License](LICENSE); contributions follow those terms and do not license third-party marks, data or materials.

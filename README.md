@@ -267,6 +267,8 @@ pyproject.toml
 
 ## 17 · Documentation and Contribution
 
+- [Contribution guide](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Private security reporting](SECURITY.md) · [MIT license](LICENSE).
+
 - [Contribution guide](CONTRIBUTING.md).
 - [Security policy](SECURITY.md).
 - [Project structure](docs/project-structure.md).
